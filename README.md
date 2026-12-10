@@ -21,7 +21,7 @@
 ### 文件说明
 
 - `.github/workflows/build.yml`：GitHub Actions 工作流（仅手动触发）
-- `n60-pro.config`：编译配置（目标机型 + 软件包清单，106 个包）
+- `n60-pro.config`：编译配置（目标机型 + 软件包清单，105 个包）
 - `diy-part1.sh`：第三方源（passwall2、passwall_packages、istore）
 - `diy-part2.sh`：编译后处理（Rust 编译修复；NAS 菜单并入服务；mtwifi 生成默认禁用无线）
 - `files/etc/uci-defaults/99-n60pro-defaults`：首次启动设置（LAN 6.1、关无线、Argon、中文、时区）
@@ -42,7 +42,7 @@
 | 网络管理 | arpbind、opkg 界面、vnstat2、statistics、banip、DDNS、UPnP、WoL、WireGuard（luci-proto-wireguard + wireguard-tools） |
 | 定时重启 | autoreboot（LuCI 里设重启计划，默认不启用） |
 | 自定义命令 | commands（LuCI 里存常用 shell 命令） |
-| 系统 | Argon 主题（默认，中文）、attendedsysupgrade、nlbwmon、ttyd、watchcat |
+| 系统 | Argon 主题（默认，中文）、nlbwmon、ttyd、watchcat |
 
 效果说明：
 
@@ -93,4 +93,6 @@
 | 2026-11-19 08:09 | 构建 #5（未重编） | README 口径调整：删“未包含”与“当前构建”两节，历史记录只留修订记录；README 只说明当前版本 |
 | 2026-11-19 10:13 | 构建 #6 | 编成（106 包，含打印机、定时重启、自定义命令、AdGuardHome LuCI；.bin 49,552,173 字节，SHA256 `13c8a370…`） |
 | 2026-11-20 10:40 | 构建 #6（未重编） | README 修正：系统行删 accesscontrol、temp-status（#6 manifest 450 行核对无此二包） |
+| 2026-12-11 | 构建 #6（未重编） | 99 脚本加 swap 自启（/overlay/swapfile 存在时首次启动 swapon 并写 rc.local 持久化；随下次编译生效） |
+| 2026-12-11 | 构建 #6（未重编） | 删 luci-app-attendedsysupgrade（106→105 包；ASU 只编官方原版，误点会刷掉定制，定制更新只走 GitHub 编译） |
 | 2026-12-11 | 构建 #6（未重编） | DHCP 租期定 7 天（用户定；99 脚本新增 leasetime='7d'，原为 OpenWrt 默认 12 小时；随下次编译生效） |
