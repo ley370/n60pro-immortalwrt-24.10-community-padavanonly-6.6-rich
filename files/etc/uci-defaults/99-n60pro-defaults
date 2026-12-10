@@ -46,4 +46,30 @@ uci -q set luci.main.mediaurlbase='/luci-static/argon'
 uci -q set luci.main.lang='zh_cn'
 uci -q commit luci
 
+# Swap autostart (2026-12-11, user asked: 99 脚本里加 swap 自启)
+# The 512 MB swapfile lives on the USB extroot (/overlay/swapfile, made by
+# hand 2026-12-10 with dd + mkswap); it only buys time against a Mihomo OOM,
+# it does not cure the BT connection flood. This script runs once on first
+# boot, so it (1) turns swap on now if the file already exists, and
+# (2) appends a guarded line to /etc/rc.local so swap comes back on every
+# later boot (rc.local runs after extroot is mounted). The [ -f ... ] guard
+# matters: on a fresh flash without extroot, /overlay is the 58 MB internal
+# UBIFS with no swapfile, so nothing happens. The file is never created
+# here: a 512 MB dd on the internal overlay would fill it. To make the
+# swapfile once (on the extroot): dd if=/dev/zero of=/overlay/swapfile
+# bs=1M count=512 && mkswap /overlay/swapfile. Idempotent: the rc.local
+# line is only added if not already present (reflash-safe).
+if [ -f /overlay/swapfile ]; then
+  swapon /overlay/swapfile 2>/dev/null
+  logger -t n60pro-defaults "swap on: /overlay/swapfile"
+fi
+if ! grep -q '/overlay/swapfile' /etc/rc.local 2>/dev/null; then
+  if grep -q '^exit 0$' /etc/rc.local 2>/dev/null; then
+    sed -i '/^exit 0$/i [ -f /overlay/swapfile ] && swapon /overlay/swapfile 2>/dev/null' /etc/rc.local
+    logger -t n60pro-defaults "rc.local: swap autostart added"
+  else
+    logger -t n60pro-defaults "rc.local: no exit 0 line, swap autostart NOT added"
+  fi
+fi
+
 exit 0
